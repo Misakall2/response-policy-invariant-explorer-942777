@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "helmet:test": "tsx check.ts"
+  }
+}
