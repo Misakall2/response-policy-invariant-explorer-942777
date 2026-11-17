@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "seed": 24301,
+  "sample": {
+    "id": "sabotage-remove-csp",
+    "category": "sabotage",
+    "config": {},
+    "requests": [
+      {
+        "id": "sabotage-remove-csp-req1",
+        "method": "POST",
+        "path": "/login",
+        "headers": {
+          "x-request-id": "fixed-client-id"
+        }
+      }
+    ],
+    "middlewares": [
+      {
+        "stage": "post",
+        "name": "sabotage-remove-csp",
+        "order": 0
+      }
+    ],
+    "expectation": "normal",
+    "notes": "Deliberate sabotage-remove-csp used to validate detection and reduction. Seed=24301."
+  },
+  "failure": {
+    "signature": [
+      "IS-01@integrator"
+    ],
+    "violations": [
+      {
+        "invariantId": "IS-01",
+        "stage": "integrator",
+        "requestId": "sabotage-remove-csp-req0",
+        "expected": "final header content-security-policy present",
+        "actual": "absent",
+        "detail": "A downstream middleware removed enabled policy header content-security-policy."
+      },
+      {
+        "invariantId": "IS-01",
+        "stage": "integrator",
+        "requestId": "sabotage-remove-csp-req1",
+        "expected": "final header content-security-policy present",
+        "actual": "absent",
+        "detail": "A downstream middleware removed enabled policy header content-security-policy."
+      }
+    ]
+  },
+  "reduction": {
+    "removedConfigKeys": [],
+    "removedRequests": [
+      "sabotage-remove-csp-req0"
+    ],
+    "removedMiddlewares": [],
+    "reExecutions": 5,
+    "stable": true
+  }
+}

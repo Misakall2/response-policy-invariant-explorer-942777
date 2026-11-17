@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "1970-01-01T00:00:00.000Z",
+  "seed": 24301,
+  "tool": {
+    "name": "response-policy-invariant-explorer",
+    "version": "1.0.0"
+  },
+  "target": {
+    "library": "helmet",
+    "version": "8.3.0",
+    "source": "vendored upstream source (in-process import, no network access)",
+    "upstreamCommit": "e91d88f6586656531df99816a2e26441feab0e45",
+    "runtime": "v24.16.0",
+    "platform": "win32/x64"
+  },
+  "counts": {
+    "samples": 24,
+    "passed": 20,
+    "failed": 4,
+    "timeout": 0,
+    "resourceViolations": 0,
+    "violationsByInvariant": {
+      "IS-01": 2,
+      "IS-03": 2,
+      "IS-02": 2,
+      "IS-04": 2
+    },
+    "checksByStatus": {
+      "pass": 234,
+      "fail": 4,
+      "skip": 74
+    }
+  },
+  "invariantCatalog": {
+    "LC-01": {
+      "id": "LC-01",
+      "provenance": "library",
+      "stage": "library",
+      "title": "Default helmet() emits exactly the documented default header set",
+      "basis": "README 'Defaults' + test/index.test.ts 'includes all middleware, except COEP, with their default options'"
+    },
+    "LC-02": {
+      "id": "LC-02",
+      "provenance": "library",
+      "stage": "library",
+      "title": "Every enabled policy emits exactly one header; a disabled policy (false) emits none",
+      "basis": "Each middleware calls res.setHeader exactly once per enabled policy; index.ts skips middleware functions for false options. Disabling is a documented feature, not a finding."
+    },
+    "LC-03": {
+      "id": "LC-03",
+      "provenance": "library",
+      "stage": "library",
+      "title": "Library-stage header values match the static configuration oracle",
+      "basis": "Per-middleware README value rules (policy allow-lists, HSTS directive assembly, XFO uppercasing, CSP directive serialization)"
+    },
+    "LC-04": {
+      "id": "LC-04",
+      "provenance": "library",
+      "stage": "library",
+      "title": "CSP reportOnly writes Content-Security-Policy-Report-Only and never Content-Security-Policy",
+      "basis": "middlewares/content-security-policy/index.ts headerName selection"
+    },
+    "LC-05": {
+      "id": "LC-05",
+      "provenance": "library",
+      "stage": "library",
+      "title": "Dynamic directive values are evaluated per request and never leak across requests",
+      "basis": "CSP functions are invoked with (req, res) on every request; values are not cached on the shared middleware instance"
+    },
+    "LC-06": {
+      "id": "LC-06",
+      "provenance": "library",
+      "stage": "build",
+      "title": "Invalid configurations fail at middleware construction with a defined error",
+      "basis": "Validation throws at factory time (unknown policies, bad maxAge, duplicate aliases, empty CSP)"
+    },
+    "LC-07": {
+      "id": "LC-07",
+      "provenance": "library",
+      "stage": "build",
+      "title": "The shared options object is not mutated by constructing or running middleware",
+      "basis": "HelmetOptions is Readonly and is only read; integrators may share one config object across requests"
+    },
+    "LC-08": {
+      "id": "LC-08",
+      "provenance": "library",
+      "stage": "library",
+      "title": "Each middleware calls next() exactly once and the chain terminates normally",
+      "basis": "index.ts internalNext driver; every middleware ends with next()/next(err)"
+    },
+    "LC-09": {
+      "id": "LC-09",
+      "provenance": "library",
+      "stage": "library",
+      "title": "xPoweredBy removes a pre-existing X-Powered-By header",
+      "basis": "middlewares/x-powered-by/index.ts res.removeHeader"
+    },
+    "IS-01": {
+      "id": "IS-01",
+      "provenance": "integrator",
+      "stage": "integrator",
+      "title": "Final responses retain every enabled policy header (downstream code must not strip them)",
+      "basis": "Integrator security requirement; the library cannot control code running after it. An explicitly disabled policy is out of scope by definition."
+    },
+    "IS-02": {
+      "id": "IS-02",
+      "provenance": "integrator",
+      "stage": "integrator",
+      "title": "Final policy headers are single-valued (no duplicated header fields)",
+      "basis": "Integrator requirement: duplicate/conflicting policy headers create ambiguous browser behavior"
+    },
+    "IS-03": {
+      "id": "IS-03",
+      "provenance": "integrator",
+      "stage": "integrator",
+      "title": "Final header values equal the values Helmet produced (no downstream weakening/override)",
+      "basis": "Integrator requirement; distinguishes a downstream override from the library's own output"
+    },
+    "IS-04": {
+      "id": "IS-04",
+      "provenance": "integrator",
+      "stage": "integrator",
+      "title": "No unexpected extra security-policy headers appear in the final response",
+      "basis": "Integrator requirement: e.g. a report-only and enforcing CSP pair must both be intentional"
+    }
+  },
+  "samples": [
+    {
+      "sampleId": "anchor-default",
+      "category": "default",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 117.92950000000002,
+        "peakRssBytes": 73457664,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-custom-enums",
+      "category": "custom",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 76.57780000000002,
+        "peakRssBytes": 74403840,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-dynamic-nonce",
+      "category": "dynamic",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 89.39760000000001,
+        "peakRssBytes": 75313152,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-disabled-policies",
+      "category": "disabled",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 75.74130000000002,
+        "peakRssBytes": 76566528,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-report-only",
+      "category": "report-only",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 79.28470000000004,
+        "peakRssBytes": 76771328,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-csp-useeffects-false",
+      "category": "custom",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 73.38609999999994,
+        "peakRssBytes": 76771328,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-csp-directive-null",
+      "category": "custom",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 75.61959999999999,
+        "peakRssBytes": 76697600,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-invalid-hsts-maxage",
+      "category": "invalid",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "pass",
+        "LC-01": "skip",
+        "LC-02": "skip",
+        "LC-03": "skip",
+        "LC-04": "skip",
+        "LC-05": "skip",
+        "LC-08": "skip",
+        "LC-09": "skip",
+        "IS-01": "skip",
+        "IS-02": "skip",
+        "IS-03": "skip",
+        "IS-04": "skip",
+        "LC-07": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 60.634599999999864,
+        "peakRssBytes": 76709888,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-invalid-alias-dup",
+      "category": "invalid",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "pass",
+        "LC-01": "skip",
+        "LC-02": "skip",
+        "LC-03": "skip",
+        "LC-04": "skip",
+        "LC-05": "skip",
+        "LC-08": "skip",
+        "LC-09": "skip",
+        "IS-01": "skip",
+        "IS-02": "skip",
+        "IS-03": "skip",
+        "IS-04": "skip",
+        "LC-07": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 61.65120000000002,
+        "peakRssBytes": 76713984,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-invalid-csp-empty",
+      "category": "invalid",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "pass",
+        "LC-01": "skip",
+        "LC-02": "skip",
+        "LC-03": "skip",
+        "LC-04": "skip",
+        "LC-05": "skip",
+        "LC-08": "skip",
+        "LC-09": "skip",
+        "IS-01": "skip",
+        "IS-02": "skip",
+        "IS-03": "skip",
+        "IS-04": "skip",
+        "LC-07": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 59.97640000000001,
+        "peakRssBytes": 76713984,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-invalid-enum",
+      "category": "invalid",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "pass",
+        "LC-01": "skip",
+        "LC-02": "skip",
+        "LC-03": "skip",
+        "LC-04": "skip",
+        "LC-05": "skip",
+        "LC-08": "skip",
+        "LC-09": "skip",
+        "IS-01": "skip",
+        "IS-02": "skip",
+        "IS-03": "skip",
+        "IS-04": "skip",
+        "LC-07": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 62.28819999999996,
+        "peakRssBytes": 76713984,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "anchor-timeout-hang",
+      "category": "invalid",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-08": "pass",
+        "LC-01": "skip",
+        "LC-02": "skip",
+        "LC-03": "skip",
+        "LC-04": "skip",
+        "LC-05": "skip",
+        "LC-09": "skip",
+        "IS-01": "skip",
+        "IS-02": "skip",
+        "IS-03": "skip",
+        "IS-04": "skip"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 321.6102999999998,
+        "peakRssBytes": 77152256,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 250,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-00",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 61.349100000000135,
+        "peakRssBytes": 77512704,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-01",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 106.38799999999992,
+        "peakRssBytes": 77783040,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-02",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 60.91779999999994,
+        "peakRssBytes": 78168064,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-03",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 62.336700000000064,
+        "peakRssBytes": 79196160,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-04",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 61.274000000000115,
+        "peakRssBytes": 79351808,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-05",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 76.22860000000014,
+        "peakRssBytes": 79372288,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-06",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 75.52760000000012,
+        "peakRssBytes": 79380480,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "fuzz-07",
+      "category": "fuzz",
+      "outcome": "pass",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [],
+      "metrics": {
+        "durationMs": 61.14229999999998,
+        "peakRssBytes": 79384576,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "sabotage-remove-csp",
+      "category": "sabotage",
+      "outcome": "fail",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "fail",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [
+        {
+          "invariantId": "IS-01",
+          "stage": "integrator",
+          "requestId": "sabotage-remove-csp-req0",
+          "expected": "final header content-security-policy present",
+          "actual": "absent",
+          "detail": "A downstream middleware removed enabled policy header content-security-policy."
+        },
+        {
+          "invariantId": "IS-01",
+          "stage": "integrator",
+          "requestId": "sabotage-remove-csp-req1",
+          "expected": "final header content-security-policy present",
+          "actual": "absent",
+          "detail": "A downstream middleware removed enabled policy header content-security-policy."
+        }
+      ],
+      "metrics": {
+        "durationMs": 76.43510000000015,
+        "peakRssBytes": 79392768,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "sabotage-weaken-frameguard",
+      "category": "sabotage",
+      "outcome": "fail",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "fail",
+        "IS-04": "pass"
+      },
+      "violations": [
+        {
+          "invariantId": "IS-03",
+          "stage": "integrator",
+          "requestId": "sabotage-weaken-frameguard-req0",
+          "expected": "SAMEORIGIN",
+          "actual": "ALLOWALL",
+          "detail": "Downstream middleware overrode x-frame-options; the final value is not Helmet's output."
+        },
+        {
+          "invariantId": "IS-03",
+          "stage": "integrator",
+          "requestId": "sabotage-weaken-frameguard-req1",
+          "expected": "SAMEORIGIN",
+          "actual": "ALLOWALL",
+          "detail": "Downstream middleware overrode x-frame-options; the final value is not Helmet's output."
+        }
+      ],
+      "metrics": {
+        "durationMs": 57.53789999999981,
+        "peakRssBytes": 79396864,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "sabotage-duplicate-hsts",
+      "category": "sabotage",
+      "outcome": "fail",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "fail",
+        "IS-03": "pass",
+        "IS-04": "pass"
+      },
+      "violations": [
+        {
+          "invariantId": "IS-02",
+          "stage": "integrator",
+          "requestId": "sabotage-duplicate-hsts-req0",
+          "expected": "single strict-transport-security field",
+          "actual": [
+            "max-age=31536000; includeSubDomains",
+            "max-age=0"
+          ],
+          "detail": "Final response carries 2 duplicate strict-transport-security fields."
+        },
+        {
+          "invariantId": "IS-02",
+          "stage": "integrator",
+          "requestId": "sabotage-duplicate-hsts-req1",
+          "expected": "single strict-transport-security field",
+          "actual": [
+            "max-age=31536000; includeSubDomains",
+            "max-age=0"
+          ],
+          "detail": "Final response carries 2 duplicate strict-transport-security fields."
+        }
+      ],
+      "metrics": {
+        "durationMs": 62.207200000000284,
+        "peakRssBytes": 79405056,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    },
+    {
+      "sampleId": "sabotage-inject-report",
+      "category": "sabotage",
+      "outcome": "fail",
+      "checks": {
+        "LC-06": "skip",
+        "LC-07": "pass",
+        "LC-01": "pass",
+        "LC-02": "pass",
+        "LC-03": "pass",
+        "LC-04": "pass",
+        "LC-05": "pass",
+        "LC-08": "pass",
+        "LC-09": "pass",
+        "IS-01": "pass",
+        "IS-02": "pass",
+        "IS-03": "pass",
+        "IS-04": "fail"
+      },
+      "violations": [
+        {
+          "invariantId": "IS-04",
+          "stage": "integrator",
+          "requestId": "sabotage-inject-report-req0",
+          "expected": "no unplanned content-security-policy-report-only",
+          "actual": [
+            "default-src 'none'"
+          ],
+          "detail": "Unexpected extra policy header content-security-policy-report-only appeared in the final response."
+        },
+        {
+          "invariantId": "IS-04",
+          "stage": "integrator",
+          "requestId": "sabotage-inject-report-req1",
+          "expected": "no unplanned content-security-policy-report-only",
+          "actual": [
+            "default-src 'none'"
+          ],
+          "detail": "Unexpected extra policy header content-security-policy-report-only appeared in the final response."
+        }
+      ],
+      "metrics": {
+        "durationMs": 60.172199999999975,
+        "peakRssBytes": 79405056,
+        "handlesBefore": 2,
+        "handlesAfter": 2,
+        "portLeftOpen": false,
+        "pendingTimersAfterTeardown": 0,
+        "timeoutMs": 2000,
+        "memoryCeilingBytes": 536870912,
+        "memoryExceeded": false
+      }
+    }
+  ],
+  "resourceIntegrity": {
+    "allPortsClosed": true,
+    "allHandlesBalanced": true,
+    "maxMemoryExceededSamples": []
+  },
+  "knownLimitations": [
+    "project-setups packaging tests are excluded: native node-zopfli and a Visual Studio C++ toolchain are unavailable on this Windows machine; runtime middleware behavior is unaffected",
+    "Fuzzing draws only from documented public option domains; it is not a grammar fuzzer for arbitrary header bytes",
+    "Dynamic directive functions are represented in serialized artifacts by the marker __FN__ and reconstructed from the seed by experiment/src/factory.ts"
+  ]
+}

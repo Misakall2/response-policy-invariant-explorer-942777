@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "seed": 24301,
+  "sample": {
+    "id": "sabotage-duplicate-hsts",
+    "category": "sabotage",
+    "config": {},
+    "requests": [
+      {
+        "id": "sabotage-duplicate-hsts-req1",
+        "method": "POST",
+        "path": "/login",
+        "headers": {
+          "x-request-id": "fixed-client-id"
+        }
+      }
+    ],
+    "middlewares": [
+      {
+        "stage": "post",
+        "name": "sabotage-duplicate-hsts",
+        "order": 0
+      }
+    ],
+    "expectation": "normal",
+    "notes": "Deliberate sabotage-duplicate-hsts used to validate detection and reduction. Seed=24301."
+  },
+  "failure": {
+    "signature": [
+      "IS-02@integrator"
+    ],
+    "violations": [
+      {
+        "invariantId": "IS-02",
+        "stage": "integrator",
+        "requestId": "sabotage-duplicate-hsts-req0",
+        "expected": "single strict-transport-security field",
+        "actual": [
+          "max-age=31536000; includeSubDomains",
+          "max-age=0"
+        ],
+        "detail": "Final response carries 2 duplicate strict-transport-security fields."
+      },
+      {
+        "invariantId": "IS-02",
+        "stage": "integrator",
+        "requestId": "sabotage-duplicate-hsts-req1",
+        "expected": "single strict-transport-security field",
+        "actual": [
+          "max-age=31536000; includeSubDomains",
+          "max-age=0"
+        ],
+        "detail": "Final response carries 2 duplicate strict-transport-security fields."
+      }
+    ]
+  },
+  "reduction": {
+    "removedConfigKeys": [],
+    "removedRequests": [
+      "sabotage-duplicate-hsts-req0"
+    ],
+    "removedMiddlewares": [],
+    "reExecutions": 5,
+    "stable": true
+  }
+}

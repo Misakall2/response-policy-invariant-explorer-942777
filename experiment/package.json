@@ -1,0 +1,12 @@
+{
+  "name": "helmet-response-policy-invariant-explorer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Repeatable in-process security regression experiments for Helmet response policies",
+  "scripts": {
+    "experiment": "tsx ./experiment/src/runner.ts",
+    "experiment:test": "tsx --test experiment/test/*.test.ts"
+  },
+  "comment": "This package is intentionally dependency-free beyond the upstream devDependency on tsx; it uses only Node.js built-ins (node:test, node:http, undici fetch)."
+}

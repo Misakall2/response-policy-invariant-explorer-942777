@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "seed": 24301,
+  "sample": {
+    "id": "sabotage-weaken-frameguard",
+    "category": "sabotage",
+    "config": {},
+    "requests": [
+      {
+        "id": "sabotage-weaken-frameguard-req1",
+        "method": "POST",
+        "path": "/login",
+        "headers": {
+          "x-request-id": "fixed-client-id"
+        }
+      }
+    ],
+    "middlewares": [
+      {
+        "stage": "post",
+        "name": "sabotage-weaken-frameguard",
+        "order": 0
+      }
+    ],
+    "expectation": "normal",
+    "notes": "Deliberate sabotage-weaken-frameguard used to validate detection and reduction. Seed=24301."
+  },
+  "failure": {
+    "signature": [
+      "IS-03@integrator"
+    ],
+    "violations": [
+      {
+        "invariantId": "IS-03",
+        "stage": "integrator",
+        "requestId": "sabotage-weaken-frameguard-req0",
+        "expected": "SAMEORIGIN",
+        "actual": "ALLOWALL",
+        "detail": "Downstream middleware overrode x-frame-options; the final value is not Helmet's output."
+      },
+      {
+        "invariantId": "IS-03",
+        "stage": "integrator",
+        "requestId": "sabotage-weaken-frameguard-req1",
+        "expected": "SAMEORIGIN",
+        "actual": "ALLOWALL",
+        "detail": "Downstream middleware overrode x-frame-options; the final value is not Helmet's output."
+      }
+    ]
+  },
+  "reduction": {
+    "removedConfigKeys": [],
+    "removedRequests": [
+      "sabotage-weaken-frameguard-req0"
+    ],
+    "removedMiddlewares": [],
+    "reExecutions": 5,
+    "stable": true
+  }
+}

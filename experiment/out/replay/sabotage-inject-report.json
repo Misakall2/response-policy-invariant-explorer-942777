@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "seed": 24301,
+  "sample": {
+    "id": "sabotage-inject-report",
+    "category": "sabotage",
+    "config": {},
+    "requests": [
+      {
+        "id": "sabotage-inject-report-req1",
+        "method": "POST",
+        "path": "/login",
+        "headers": {
+          "x-request-id": "fixed-client-id"
+        }
+      }
+    ],
+    "middlewares": [
+      {
+        "stage": "post",
+        "name": "sabotage-inject-csp-report",
+        "order": 0
+      }
+    ],
+    "expectation": "normal",
+    "notes": "Deliberate sabotage-inject-csp-report used to validate detection and reduction. Seed=24301."
+  },
+  "failure": {
+    "signature": [
+      "IS-04@integrator"
+    ],
+    "violations": [
+      {
+        "invariantId": "IS-04",
+        "stage": "integrator",
+        "requestId": "sabotage-inject-report-req0",
+        "expected": "no unplanned content-security-policy-report-only",
+        "actual": [
+          "default-src 'none'"
+        ],
+        "detail": "Unexpected extra policy header content-security-policy-report-only appeared in the final response."
+      },
+      {
+        "invariantId": "IS-04",
+        "stage": "integrator",
+        "requestId": "sabotage-inject-report-req1",
+        "expected": "no unplanned content-security-policy-report-only",
+        "actual": [
+          "default-src 'none'"
+        ],
+        "detail": "Unexpected extra policy header content-security-policy-report-only appeared in the final response."
+      }
+    ]
+  },
+  "reduction": {
+    "removedConfigKeys": [],
+    "removedRequests": [
+      "sabotage-inject-report-req0"
+    ],
+    "removedMiddlewares": [],
+    "reExecutions": 5,
+    "stable": true
+  }
+}
